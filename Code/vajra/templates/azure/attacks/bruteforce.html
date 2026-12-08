@@ -44,7 +44,7 @@
                         {{ form.usernameList.label(class="form-control-label") }}
                         <div class="form-group">
                             {% if form.usernameList.errors %}
-                                {{ form.usernameList(class="form-control is-invalid") }}
+                                {{ form.usernameList(class="form-control is-invalid", style="height:100px") }}
                                 <div class="invalid-feedback">
                                     {% for error in form.usernameList.errors %}
                                         <span>{{ error }}</span>
@@ -61,7 +61,7 @@
                         {{ form.passwordList.label(class="form-control-label") }}
                         <div class="form-group">
                             {% if form.passwordList.errors %}
-                                {{ form.passwordList(class="form-control is-invalid") }}
+                                {{ form.passwordList(class="form-control is-invalid", style="height:100px") }}
                                 <div class="invalid-feedback">
                                     {% for error in form.passwordList.errors %}
                                         <span>{{ error }}</span>

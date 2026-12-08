@@ -29,6 +29,7 @@
       <link rel="shortcut icon" href="{{ url_for('static',filename='images/favicon.jpg') }}" />
 
       <script src="{{ url_for('static',filename='vendors/sweetalert/sweetalert.min.js') }}"></script>
+      
 
       <style>
          .nav-pills.nav-pills-custom .nav-link.active {
@@ -69,7 +70,7 @@
                         <h1 style="font-size: 200%;color:rgb(255, 172, 49);">VAJRA</h1>
                      {% endif %}
                    </a>
-                   <a class="navbar-brand  brand-logo-mini" href="index.html">
+                   <a class="navbar-brand  brand-logo-mini" href="#">
                      <img class="rounded-circle" src="{{ url_for('static',filename='images/common/indra_logo.png') }}" alt="logo" />
                    </a>
                    
@@ -107,13 +108,13 @@
                         </div>
                     </div>
                   </li>
-                  <!--
+                  
                   <li class="nav-item">
                      <div>
                        <p class="statistics-title text-warning">API Usage</p>
                        <h4 class="text-white"><span id="total-api-call">{{admin.awsUsage + admin.azureUsage}}</span></h4>
                      </div>
-                  </li> -->
+                  </li> 
                   <li class="nav-item dropdown d-none d-lg-block user-dropdown">
                      <a class="nav-link" id="UserDropdown" href="#" data-bs-toggle="dropdown" aria-expanded="false">
                        <img class="img-custom rounded-circle" src="{{ url_for('static',filename='images/common/indra_logo.png') }}" alt="Profile image"> </a>
@@ -250,17 +251,17 @@
       <script src="{{ url_for('static',filename='js/template.js') }}"></script>
       <script src="{{ url_for('static',filename='js/settings.js') }}"></script>
       <script src="{{ url_for('static',filename='js/todolist.js') }}"></script>
-      <script src="{{ url_for('static',filename='js/alerts.js') }}"></script>
+      
 
       <!-- endinject -->
       <!-- Custom js for this page-->
       <script src="{{ url_for('static',filename='js/dashboard.js') }}"></script>
-      <script src="{{ url_for('static',filename='js/db.js') }}"></script>
       <script src="{{ url_for('static',filename='js/js-grid.js') }}"></script>
       <script src="{{ url_for('static',filename='js/Chart.roundedBarCharts.js') }}"></script>
       <script src="{{ url_for('static',filename='js/toastDemo.js') }}"></script>
       <script src="{{ url_for('static',filename='js/tablesorter.js') }}"></script>
       <script src="{{ url_for('static',filename='js/flot-chart.js') }}"></script>
+      <script src="{{ url_for('static',filename='js/alerts.js') }}"></script>
       <!-- End custom js for this page-->
    </body>
    <footer class="footer">
@@ -297,7 +298,7 @@
 </html>
 
 <script>
-/*
+
 setInterval(function(){ 
    var xmlHttp = new XMLHttpRequest();
    url = '/api/usage';
@@ -307,5 +308,5 @@ setInterval(function(){
    document.getElementById("total-api-call").innerHTML = xmlHttp.responseText;
 
 }, 2000);
-*/
+
 </script>

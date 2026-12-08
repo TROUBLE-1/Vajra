@@ -1,0 +1,158 @@
+{% extends "azure/layout.html" %}
+{% block body %}
+<!-- partial -->
+<div class="main-panel">
+   <div class="content-wrapper">
+      <div class="row">
+         <div class="col-sm-12">
+            <div class="home-tab">
+               <div class="d-sm-flex align-items-center justify-content-between border-bottom">
+                  <div id="home-tab" aria-selected="true">
+                     <b>Azure Automation Accounts</b>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+      <div class="col-12 grid-margin stretch-card "></div>
+      <div class="row">
+         <nav aria-label="breadcrumb">
+            <ol class="breadcrumb bg-primary">
+               <li class="breadcrumb-item "><a href="{{ url_for('azureServicesEnumeration') }}">Users</a></li>
+               <li class="breadcrumb-item "><a href="{{ url_for('azureServicesEnumeration') }}">{{victim}}</a></li>
+               <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumUserSubscription', username=victim) }}">Subscription</a></li>
+               <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumResourceGroups', username=victim, subscriptionId=subscriptionId) }}">Resource Groups</a></li>
+               <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumResources', username=victim, subscriptionId=subscriptionId, resourceGroup=resourceGroup) }}">Resources</a></li>
+               <li class="breadcrumb-item active" aria-current="page">{{automationAccount}}</li>
+            </ol>
+         </nav>
+         <div class="email-wrapper wrapper">
+            <div class="row align-items-stretch">
+              <div class="mail-list-container col-md-5 pt-4 pb-4 border-right bg-white">
+                {% if automationAccount %}
+                <div class="border-bottom pb-4 px-3 d-flex justify-content-between">
+                    <div>
+                        <img src="{{ url_for('static',filename='images/azure/logo/resources/automationAccounts.svg') }}" style="border-radius: 0%;" height="35px">
+                        <b>{{ automationAccount }}</b>
+                    </div>
+                    <div>
+                      <h3>
+                      <a href="#runbookjobs" class="fw-bold text-primary">
+                        <img src="{{ url_for('static',filename='images/azure/logo/jobs.png') }}" style="border-radius: 0%;" height="35px">   
+                          Jobs
+                          <i class="mdi mdi-arrow-down ms-2"></i>
+                      </a>
+                    </h3>
+                  </div>
+                </div>
+                <div class="border-bottom">
+                    <form>
+                        <input class="form-control" id="displaySearch" name="search" placeholder="Search for a keyword" type="text" value="{{ search }}" >
+                    </form>
+                </div>
+                {% endif %}
+                <div class="table-wrapper-scroll-y pt-3" style="position: relative;height:700px;overflow: auto;">
+                    {% if runbooks == [] %}
+                    <center>
+                        <h4 class="mt-4 text-danger">Not found!</h4>
+                    </center>
+                    {% endif %}
+                    {% for runbook  in runbooks %}
+                    <div class="mail-list-href">
+                        <a class="text-primary" onclick="getbody('{{runbook.runbook}}')">
+                            <div class="mail-list" id="{{runbook.runbook}}">
+                                <div class="content">
+                                    <img src="{{ url_for('static',filename='images/azure/logo/resources/runbooks.svg') }}" style="border-radius: 0%;" height="25px">
+                                    {{runbook.runbook}}
+                                    <p class="message_text">{{runbook.runbookType}}</p>
+                                </div>
+                                <div class="details">
+                                    <img src="{{ url_for('static',filename='images/azure/logo/azure-runbook-'+runbook.state+'.png') }}" style="border-radius: 0%;" height="20px">    
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>            
+               <div class="mail-view d-none d-md-block col-md-9 col-lg-7 bg-dark text-white" id="full-mail"></div>
+            </div>
+         </div>
+      </div>
+      <div class="col-12 grid-margin stretch-card "></div>
+      <div class="col-lg-12 grid-margin stretch-card">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-sm-flex align-items-center justify-content-between" id="runbookjobs">
+              <h3><img src="{{ url_for('static',filename='images/azure/logo/jobs.png') }}" style="border-radius: 0%;" height="40px">
+                <b>Jobs</b>
+              </h3>
+              
+          </div>
+          <div class="table-responsive fixTableHead " style="max-height: 400px;">
+            <table class="table table-hover  mb-0" >
+              <thead>
+                <tr>
+                  <th>
+                    JobId
+                   </th>
+                   <th>
+                    Runbook
+                   </th>
+                   <th>
+                     Output
+                   </th>
+                   <th>
+                    Logs
+                   </th>
+                </tr>
+             </thead>
+              <tbody id="table-users">
+                {% for job in jobs %}
+                <tr>
+                  <td>
+                    {{ job.JobID.split("/")[-1] }}
+                  </td>
+                  <td>
+                    {{job.runbookName}}
+                  </td>
+                  <td>
+                    <a href="#" type="button" class="btn btn-primary btn-md btn-icon-text text-white" onclick="showSwal('{{job.runbookName}}', `{{job.Output | safe}}`, '')">
+                      Check Output
+                    </a>
+                  </td>
+                  <td>
+                    <a href="#" type="button" class="btn btn-primary btn-md btn-icon-text text-white" onclick="showSwal('{{job.runbookName}}', `{{job.streams}}`, '')">
+                      All Logs
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          </div>
+        </div>
+      </div>
+   </div>
+</div>
+<script src="{{ url_for('static',filename='js/jquery.min.js') }}"></script>
+<script>
+   var addclass = 'bg-primary text-white';
+   var $cols = $('.mail-list').click(function(e) {
+       $cols.removeClass(addclass);
+       $(this).addClass(addclass);
+   });
+   function getbody(runbook){
+   
+     var xhttp = new XMLHttpRequest();
+     xhttp.onreadystatechange = function() {
+         if (this.readyState == 4 && this.status == 200) {
+           document.getElementById("full-mail").innerHTML = "<pre style='white-space: pre-wrap;'>"+xhttp.responseText+"</pre>";
+         }
+     };
+     xhttp.open("GET", "?runbook="+runbook, true);
+     xhttp.send();
+   }
+</script>
+{% endblock %}

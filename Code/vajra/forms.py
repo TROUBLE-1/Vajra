@@ -20,7 +20,7 @@
 from flask_login import current_user
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileField
-from wtforms import StringField, IntegerField, PasswordField, SubmitField, BooleanField, TextAreaField
+from wtforms import StringField, IntegerField, PasswordField, SubmitField, BooleanField, TextAreaField, validators
 from wtforms.fields.html5 import EmailField
 from wtforms.fields.simple import HiddenField
 from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError, IPAddress
@@ -116,12 +116,40 @@ class sprayingConfigForm(FlaskForm):
     advanceSpray = BooleanField()
     submit = SubmitField('Save')
 
+def validate_max_lines_usernameList(form, field):
+    num_newlines = field.data.count('\n')
+    if num_newlines >= 10000:
+        raise validators.ValidationError('Maximum 10000 usernames allowed')
+
+def validate_max_lines_passwordList(form, field):
+    num_newlines = field.data.count('\n')
+    if num_newlines >= 9:
+        raise validators.ValidationError('Maximum 9 passwords allowed')
+
+def validate_max_lines_usernameListFile(form, file_field):
+    if file_field.data:
+        with file_field.data.stream as file:
+            num_lines = 0
+            for line in file:
+                num_lines += 1
+                if num_lines >= 10000:
+                    raise validators.ValidationError('Maximum 10000 usernames allowed')
+
+def validate_max_lines_passwordListFile(form, file_field):
+    if file_field.data:
+        with file_field.data.stream as file:
+            num_lines = 0
+            for line in file:
+                num_lines += 1
+                if num_lines >= 10:
+                    raise validators.ValidationError('Maximum 10 lines allowed')
+
 class bruteforceConfigForm(FlaskForm):
-    usernameList = TextAreaField('Paste list of email Address')
-    passwordList = TextAreaField('Paste list of password(For best result use max 9 passwords)')
-    usernameListFile = FileField("Upload file with email id\'s")
-    passwordListFile = FileField("Upload file with passwords. 9 passwords is recommended")
-    submit = SubmitField('Save')    
+    usernameList = TextAreaField('Paste list of email Address', validators=[validate_max_lines_usernameList])
+    passwordList = TextAreaField('Paste list of password(For best result use max 9 passwords)', validators=[validate_max_lines_passwordList])
+    usernameListFile = FileField("Upload file with email id\'s", validators=[validate_max_lines_usernameListFile])
+    passwordListFile = FileField("Upload file with passwords. 9 passwords is recommended", validators=[validate_max_lines_passwordListFile] )
+    submit = SubmitField('Save')
 
 class userenumeration(FlaskForm):
     userList = TextAreaField('Paste email Address for verification')
@@ -134,17 +162,18 @@ class subdomainenumeration(FlaskForm):
     submit = SubmitField('Save')
 
 class azureAdEnumerate(FlaskForm):
-    username = StringField('Username', validators=[Length(min=0, max=200)], render_kw={"placeholder": "Username"})
-    password = PasswordField('Password', validators=[Length(min=0, max=200)], render_kw={"placeholder": "Password"})
-    clientId = StringField('Client Id', validators=[Length(min=0, max=200)], render_kw={"placeholder": "Client Id from user's tenant"})
+    username = StringField('Username/ClientId', validators=[Length(min=0, max=200)], render_kw={"placeholder": "Username/ClientId"})
+    password = PasswordField('Password/ClientSecret', validators=[Length(min=0, max=200)], render_kw={"placeholder": "Password/ClientSecret"})
+    tenantId = StringField('Tenant ID', validators=[Length(min=0, max=200)], render_kw={"placeholder": "TenantId while using ClientId"})
     accessToken = StringField('Access Token', render_kw={"placeholder": "eyJ0eXAiOiJKV1QiLCJub25jZSI6IjcxY2J2SUhyLU...."})
     submit = SubmitField('Enumerate')
 
 class azureServicesEnumerate(FlaskForm):
-    username = StringField('Username', validators=[Length(min=0, max=200)], render_kw={"placeholder": "Username"})
-    password = PasswordField('Password', validators=[Length(min=0, max=200)], render_kw={"placeholder": "Password"})
-    clientId = StringField('Client Id', validators=[Length(min=0, max=200)], render_kw={"placeholder": "Client Id from user's tenant"})
-    accessToken = StringField('Access Token', render_kw={"placeholder": "eyJ0eXAiOiJKV1QiLCJub25jZSI6IjcxY2J2SUhyLU...."})
+    username = StringField('Username/ClientId', validators=[Length(min=0, max=200)], render_kw={"placeholder": "Username/ClientId"})
+    password = PasswordField('Password/ClientSecret', validators=[Length(min=0, max=200)], render_kw={"placeholder": "Password/ClientSecret"})
+    tenantId = StringField('Tenant ID', validators=[Length(min=0, max=200)], render_kw={"placeholder": "TenantId while using ClientId"})
+    accessTokenARM = StringField('ARM Token', render_kw={"placeholder": "ARM Token eyJ0eXAiOiJKV1QiLCJub25jZSI6IjcxY2J2SUhyLU...."})
+    accessTokenVault = StringField('Vault Token', render_kw={"placeholder": "Vault Token eyJ0eXAiOiJKV1QiLCJub25jZSI6IjcxY2J2SUhyLU...."})
     submit = SubmitField('Enumerate')
 
 class adminConfiguration(FlaskForm):
@@ -178,7 +207,20 @@ class storageEnumeration(FlaskForm):
     permutations = TextAreaField('Paste your permutations list')
     submit = SubmitField("Save")
 
+class storageExpSpecifics(FlaskForm):
+    connectionString = StringField('Connection String', render_kw={"placeholder": "DefaultEndpointsProtocol=https;AccountName=myaccount;AccountKey=mykey;EndpointSuffix=core.windows.net"})
+    sasToken = StringField('SAS Token', render_kw={"placeholder": "SAS Token"})
+    submit = SubmitField("Run")
 
+class keyvault(FlaskForm):
+    name = StringField('Vault Name', render_kw={"placeholder": "Key Vault Name"})
+    token = StringField('Vault Access Token', render_kw={"placeholder": "Vault Access Token"})
+    submit = SubmitField("Run")
+
+class azure_monitoring(FlaskForm):
+    email = EmailField('Email', validators=[DataRequired(), Email()], render_kw={"placeholder": "Email"})
+    password = StringField('Password', validators=[DataRequired()], render_kw={"placeholder": "Password"}) 
+    submit = SubmitField("Save")
 
 ##########################################################------AWS-----############################################################################
 

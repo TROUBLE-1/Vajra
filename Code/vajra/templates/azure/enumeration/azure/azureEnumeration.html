@@ -22,22 +22,77 @@
               <div class="card card-rounded">
                 <div class="card-body ">
                     <h4 class="card-title">
-                        Enumerate with Access Token
+                        Enumerate with Credentials or Access Token
                     </h4>
                       <form method="POST" action="">
                         {{ form.hidden_tag() }}
-                                               
+                        <div class="form-group row">
+                          <div class="col">
+                            {% if form.username.errors %}
+                            {{ form.username(class="form-control is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.username.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                                {{ form.username(class="form-control mb-2 mr-sm-2") }}
+                            {% endif %}
+                          </div>
+                          <div class="col">
+                            {% if form.password.errors %}
+                            {{ form.password(class="form-control is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.password.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                                {{ form.password(class="form-control mb-2 mr-sm-2", autocomplete="new-password") }}
+                            {% endif %}
+                          </div>
+                          
+                          <div class="col">
+                            {% if form.tenantId.errors %}
+                            {{ form.tenantId(class="form-control is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.tenantId.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                                {{ form.tenantId(class="form-control mb-2 mr-sm-2") }}
+                            {% endif %}
+                          </div>
+                          <center><b>OR</b></center>
+                        </div>
+                        
                         <div class="form-group">
                           <div class="form-group" >
-                              {% if form.accessToken.errors %}
-                                  {{ form.accessToken(class="form-control is-invalid") }}
+                              {% if form.accessTokenARM.errors %}
+                                  {{ form.accessTokenARM(class="form-control is-invalid") }}
                                   <div class="invalid-feedback">
-                                      {% for error in form.accessToken.errors %}
+                                      {% for error in form.accessTokenARM.errors %}
                                           <span>{{ error }}</span>
                                       {% endfor %}
                                   </div>
                               {% else %}
-                                  {{ form.accessToken(class="form-control mb-2 mr-sm-2", value="") }}
+                                  {{ form.accessTokenARM(class="form-control mb-2 mr-sm-2", value="") }}
+                              {% endif %}
+                          </div>
+                        </div>
+
+                        <div class="form-group">
+                          <div class="form-group" >
+                              {% if form.accessTokenVault.errors %}
+                                  {{ form.accessTokenVault(class="form-control is-invalid") }}
+                                  <div class="invalid-feedback">
+                                      {% for error in form.accessTokenVault.errors %}
+                                          <span>{{ error }}</span>
+                                      {% endfor %}
+                                  </div>
+                              {% else %}
+                                  {{ form.accessTokenVault(class="form-control mb-2 mr-sm-2", value="") }}
                               {% endif %}
                           </div>
                         </div>
@@ -63,6 +118,9 @@
                       Users
                      </th>
                      <th>
+                      View
+                     </th>
+                     <th>
                        View All
                      </th>
                      <th>
@@ -78,11 +136,13 @@
                   
                   <tr>
                     <td>
-                        <a href="{{url_for('azureServicesEnumUserSubscription', username=data.username)}}" class="nav-link text-info">
-                            <u><i class="mdi mdi-link-variant"></i>
                             {{ data.username }}
-                            </u>
                         </a> 
+                    </td>
+                    <td>
+                      <a href="{{url_for('azureServicesEnumUserSubscription', username=data.username)}}" type="button" class="btn btn-info btn-sm btn-icon-text text-white">
+                        Get In!
+                      </a>
                     </td>
                     <td>
                       <a href="{{url_for('azureAllResources', username=data.username)}}" type="button" class="btn btn-primary btn-sm btn-icon-text text-white">

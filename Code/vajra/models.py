@@ -1,7 +1,7 @@
 # Copyright (C) 2022 Raunak Parmar, @trouble1_raunak
 # All rights reserved to Raunak Parmar
 
-# This program is free software: you can redistribute it and/or modify
+# This program is free software = db.Column(db.String())
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
@@ -27,6 +27,8 @@ def load_user(user_id):
  
 class Admin(db.Model, UserMixin):
     id = db.Column(db.String(), primary_key=True)
+    subscription = db.Column(db.String())
+    date = db.Column(db.String(10))
     username = db.Column(db.String(200), unique=True)
     email = db.Column(db.String(200), unique=True)
     password = db.Column(db.String(100))
@@ -35,7 +37,6 @@ class Admin(db.Model, UserMixin):
     ips = db.Column(db.String())
     awsUsage = db.Column(db.Integer, default=0)
     azureUsage = db.Column(db.Integer, default=0)
-
 
 class Allusers(db.Model):
     uuid = db.Column(db.String())
@@ -174,6 +175,7 @@ class Token(db.Model):
     clientId = db.Column(db.String())
     clientSecret = db.Column(db.String())
     redirectUrl = db.Column(db.String())
+    accessToken = db.Column(db.String())
 
 
 class backupToken(db.Model):
@@ -293,6 +295,9 @@ class azureAdEnumeratedGroups(db.Model):
     displayName = db.Column(db.String())
     ownerName = db.Column(db.String())
     roleAssignment = db.Column(db.String())
+    onPremisesSyncEnabled = db.Column(db.String())
+    membershipRule = db.Column(db.String())
+    groupTypes = db.Column(db.String())
 
 class azureAdEnumeratedGroupMembers(db.Model):
     uuid = db.Column(db.String())
@@ -354,13 +359,15 @@ class azureAdEnumeratedServicePrinciple(db.Model):
     victim = db.Column(db.String())
     appDisplayName        = db.Column(db.String())
     id                    = db.Column(db.String())
+    appId                 = db.Column(db.String())
     homepage              = db.Column(db.String())
     appDescription        = db.Column(db.String())
     servicePrincipalNames = db.Column(db.String())
     signInAudience        = db.Column(db.String())
     keyCredentials        = db.Column(db.String())
     passwordCredentials   = db.Column(db.String())
-    replyUrls              = db.Column(db.String()) 
+    replyUrls             = db.Column(db.String()) 
+    roles                 = db.Column(db.String()) 
 
 class azureAdEnumeratedConditionalAccessPolicy(db.Model):
     uuid                                        = db.Column(db.String())
@@ -380,6 +387,20 @@ class azureAdEnumeratedConditionalAccessPolicy(db.Model):
     grantControls_operator	                    = db.Column(db.String())
     grantControls_builtInControls               = db.Column(db.String())
 
+
+class azureEnumUserRoleAssignments(db.Model):
+    uuid = db.Column(db.String())
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    victim = db.Column(db.String())
+    subscription = db.Column(db.String())
+    objectId = db.Column(db.String())
+    objectType = db.Column(db.String())
+    displayName = db.Column(db.String())
+    userPrincipalName = db.Column(db.String())
+    objectId = db.Column(db.String())
+    scope = db.Column(db.String())
+    roleName = db.Column(db.String())
+    ObjectDetails = db.Column(db.String())
 
 class azureEnumUsers(db.Model):
     temp = db.Column(db.Integer, primary_key=True, autoincrement=True)
@@ -403,7 +424,10 @@ class azureEnumResources(db.Model):
     resourceGroupName = db.Column(db.String())
     resourceName = db.Column(db.String())
     type = db.Column(db.String())
+    kind = db.Column(db.String())
     location = db.Column(db.String())
+    jsonOutput = db.Column(db.String())
+    internalData = db.Column(db.String())
 
 class azureEnumSubscriptions(db.Model):
     temp = db.Column(db.Integer, primary_key=True, autoincrement=True)
@@ -450,11 +474,115 @@ class specificAttackStorageResults(db.Model):
     temp = db.Column(db.Integer, primary_key=True, autoincrement=True)
     valid = db.Column(db.String())
 
+class azureStorageAccountExp(db.Model):
+    uuid = db.Column(db.String())
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    victim = db.Column(db.String())
+    account_name = db.Column(db.String())
+    containers = db.Column(db.String())
+    fileshares = db.Column(db.String())
+    connection_string_1 = db.Column(db.String())
+    connection_string_2 = db.Column(db.String())
+    key_1 = db.Column(db.String())
+    key_2 = db.Column(db.String())
+    error = db.Column(db.String())
+
+class azureSpecificStorageAccountExp(db.Model):
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    uuid = db.Column(db.String())
+    account_name = db.Column(db.String())
+    connection_string_1 = db.Column(db.String())
+    sasToken = db.Column(db.String())
+    error = db.Column(db.String())
+
+class azureSpecificKeyVault(db.Model):
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    uuid = db.Column(db.String())
+    vault_name = db.Column(db.String())
+    secrets = db.Column(db.String())
+
+class azureKeyVault(db.Model):
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    uuid = db.Column(db.String())
+    victim = db.Column(db.String())
+    resource_group = db.Column(db.String())
+    subscriptionId = db.Column(db.String())
+    vault_name = db.Column(db.String())
+    keys = db.Column(db.String())
+    secrets = db.Column(db.String())
+    certificates = db.Column(db.String())
 
 
+class azureFunctionApps(db.Model):
+    uuid = db.Column(db.String())
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    victim = db.Column(db.String())
+    function_app = db.Column(db.String())
+    file_name = db.Column(db.String())
+    functions = db.Column(db.String())
+    code = db.Column(db.String())
+    resource_group = db.Column(db.String())
+    subscriptionId = db.Column(db.String())
 
 
+class azureAutomationAccount(db.Model):
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    uuid = db.Column(db.String())
+    victim = db.Column(db.String())
+    automationAccount = db.Column(db.String())
+    runbook = db.Column(db.String())
+    runbookType = db.Column(db.String())
+    state = db.Column(db.String())
+    code = db.Column(db.String())
+    resource_group = db.Column(db.String())
+    subscriptionId = db.Column(db.String())
 
+class azureAutomationAccountJobs(db.Model):
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    uuid = db.Column(db.String())
+    victim = db.Column(db.String())
+    JobID = db.Column(db.String())
+    runbookName = db.Column(db.String())
+    Status = db.Column(db.String())
+    Start_Time = db.Column(db.String())
+    End_Time = db.Column(db.String())
+    Output = db.Column(db.String())
+    streams = db.Column(db.String())
+    resource_group = db.Column(db.String())
+    subscriptionId = db.Column(db.String())
+    AccountName = db.Column(db.String())
+
+
+class azureLogicAppsWorkflow(db.Model):
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    uuid = db.Column(db.String())
+    victim = db.Column(db.String())
+    workflowData = db.Column(db.String())
+    workflowName = db.Column(db.String())
+    logicAppName = db.Column(db.String())
+    resource_group = db.Column(db.String())
+    subscriptionId = db.Column(db.String())
+    
+
+class azureMonitoringConfig(db.Model):
+    uuid = db.Column(db.String())
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    email = db.Column(db.String())
+    password = db.Column(db.String())
+    tenantid = db.Column(db.String())
+    #status = db.Column(db.String())
+
+class azureMonitoringAlerts(db.Model):
+    uuid = db.Column(db.String())
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    logId = db.Column(db.String())
+    username = db.Column(db.String())
+    message = db.Column(db.String())
+    ipAddress = db.Column(db.String())
+    ipAddress_previous = db.Column(db.String())
+    data = db.Column(db.String())
+    time = db.Column(db.String())
+    #alertType = db.Column(db.String())
 
 
 #################################      AWS         #################################################################
@@ -717,3 +845,5 @@ class awsS3Scanner(db.Model):
     valid = db.Column(db.String(), default="")
     permutations = db.Column(db.String(), default="")
     progress = db.Column(db.String(), default="")
+
+

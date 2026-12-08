@@ -54,6 +54,8 @@ The creator takes no responsibility of any mis-use of this tool.
       
       <!-- endinject -->
       <link rel="shortcut icon" href="{{ url_for('static',filename='images/favicon.jpg') }}" />
+
+      <script src="{{ url_for('static',filename='vendors/sweetalert/sweetalert.min.js') }}"></script>
    </head>
    <style>
       .lines{
@@ -74,12 +76,13 @@ The creator takes no responsibility of any mis-use of this tool.
                   </div>
                   <a class="navbar-brand brand-logo text-vajra" href="/">
                      {% if textColor != "white" %}
-                     <h1 style="font-size: 200%; color: #ffffff;">VAJRA</h1>
+                        
+                     <h1 style="font-size: 200%; color: #ffffff;">VAJRA</h1> 
                      {% else %}
                      <h1 style="font-size: 200%;color:#ffffff;">VAJRA</h1>
                      {% endif %}
                    </a>
-                   <a class="navbar-brand  brand-logo-mini" href="index.html">
+                   <a class="navbar-brand  brand-logo-mini" href="#">
                      <img class=" rounded-circle" src="{{ url_for('static',filename='images/common/indra_logo.png') }}" alt="logo" />
                   </a>
             </div>
@@ -116,13 +119,13 @@ The creator takes no responsibility of any mis-use of this tool.
                         </div>
                     </div>
                   </li>
-                  <!--
+                  
                   <li class="nav-item">
                      <div>
                        <p class="statistics-title text-white">API Usage</p>
                        <h4 class="text-dark"><span id="total-api-call">{{admin.awsUsage + admin.azureUsage}}</span></h4>
                      </div>
-                  </li> -->
+                  </li> 
                   <li class="nav-item dropdown d-none d-lg-block user-dropdown">
                      <a class="nav-link" id="UserDropdown" href="#" data-bs-toggle="dropdown" aria-expanded="false">
                        <img class="img-custom rounded-circle" src="{{ url_for('static',filename='images/common/indra_logo.png') }}" alt="Profile image"> </a>
@@ -161,7 +164,7 @@ The creator takes no responsibility of any mis-use of this tool.
                               </a>
                            </li>
                            <li class="nav-item">
-                              <a class="nav-link" href="{{ url_for('oneDrive') }}">
+                              <a class="nav-link" href="{{ url_for('oneDriveUsers') }}">
                               <i class="menu-icon mdi mdi-onedrive"></i>
                               <span class="menu-title">OneDrive</span>
                               </a>
@@ -188,12 +191,12 @@ The creator takes no responsibility of any mis-use of this tool.
                   </li>
                   <li class="nav-item nav-category">Hacking</li>
                   <li class="nav-item">
-                    <a class="nav-link" data-bs-toggle="collapse" href="#attacks" aria-expanded="false" aria-controls="form-elements">
+                    <a class="nav-link" data-bs-toggle="" aria-expanded="true" aria-controls="form-elements">
                       <i class="menu-icon mdi mdi-target {{textColor}}"></i>
                       <span class="menu-title">Attacks</span>
                       <i class="menu-arrow"></i>
                     </a>
-                    <div class="collapse" id="attacks">
+                    <div class="collapse show" id="attacks">
                       <ul class="nav flex-column sub-menu">
                         <li class="nav-item">
                            <a class="nav-link" href="{{ url_for('phishing') }}">
@@ -217,47 +220,48 @@ The creator takes no responsibility of any mis-use of this tool.
                     </div>
                   </li>
                   <li class="nav-item">
-                     <a class="nav-link" data-bs-toggle="collapse" href="#enumeration" aria-expanded="false" aria-controls="form-elements">
-                       <i class="menu-icon mdi mdi-search-web {{textColor}}"></i>
-                       <span class="menu-title">Enumeration</span>
-                       <i class="menu-arrow"></i>
+                     <a class="nav-link" data-bs-toggle=""  aria-expanded="true" aria-controls="form-elements">
+                         <i class="menu-icon mdi mdi-search-web {{textColor}}"></i>
+                         <span class="menu-title">Enumeration</span>
+                         <i class="menu-arrow"></i>
                      </a>
-                     <div class="collapse" id="enumeration">
-                       <ul class="nav flex-column sub-menu">
-                        <li class="nav-item">
-                           <a class="nav-link" href="{{ url_for('userenum') }}">
-                              <img src="{{ url_for('static',filename='images/azure/logo/userenum.png') }}" class="img-logo">
-                           <span class="menu-title">Users</span>
-                           </a>
-                        </li>
-                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('subdomainEnumeration') }}">
-                               <img src="{{ url_for('static',filename='images/azure/logo/subdomainenumeration.png') }}" class="img-logo">
-                            <span class="menu-title">Subdomain</span>
-                            </a>
-                         </li>
-                         <li class="nav-item">
-                           <a class="nav-link" href="{{ url_for('azureAdEnumeration') }}">
-                              <img src="{{ url_for('static',filename='images/azure/logo/azure-ad.png') }}" class="img-logo">
-                           <span class="menu-title">Azure Ad</span>
-                           </a>
-                        </li>
-                        <li class="nav-item">
-                           <a class="nav-link" href="{{ url_for('azureServicesEnumeration') }}">
-                              <img src="{{ url_for('static',filename='images/azure/logo/Azure-icon.png') }}" class="img-logo">
-                           <span class="menu-title">Azure Resources</span>
-                           </a>
-                        </li>
-                       </ul>
+                     <div class="collapse show" id="enumeration">
+                         <ul class="nav flex-column sub-menu">
+                             <li class="nav-item">
+                                 <a class="nav-link" href="{{ url_for('userenum') }}">
+                                     <img src="{{ url_for('static',filename='images/azure/logo/userenum.png') }}" class="img-logo">
+                                     <span class="menu-title">Users</span>
+                                 </a>
+                             </li>
+                             <li class="nav-item">
+                                 <a class="nav-link" href="{{ url_for('subdomainEnumeration') }}">
+                                     <img src="{{ url_for('static',filename='images/azure/logo/subdomainenumeration.png') }}" class="img-logo">
+                                     <span class="menu-title">Subdomain</span>
+                                 </a>
+                             </li>
+                             <li class="nav-item">
+                                 <a class="nav-link" href="{{ url_for('azureAdEnumeration') }}">
+                                     <img src="{{ url_for('static',filename='images/azure/logo/azure-ad.png') }}" class="img-logo">
+                                     <span class="menu-title">Azure Ad</span>
+                                 </a>
+                             </li>
+                             <li class="nav-item">
+                                 <a class="nav-link" href="{{ url_for('azureServicesEnumeration') }}">
+                                     <img src="{{ url_for('static',filename='images/azure/logo/Azure-icon.png') }}" class="img-logo">
+                                     <span class="menu-title">Azure Resources</span>
+                                 </a>
+                             </li>
+                         </ul>
                      </div>
-                   </li>
+                 </li>
+                 
                    <li class="nav-item">
-                     <a class="nav-link" data-bs-toggle="collapse" href="#specific" aria-expanded="false" aria-controls="form-elements">
+                     <a class="nav-link" data-bs-toggle="" aria-expanded="true" aria-controls="form-elements">
                        <i class="menu-icon mdi mdi-sword {{textColor}}"></i>
                        <span class="menu-title">Specific Services</span>
                        <i class="menu-arrow"></i>
                      </a>
-                     <div class="collapse" id="specific">
+                     <div class="collapse show" id="specific">
                        <ul class="nav flex-column sub-menu">
                          <li class="nav-item">
                             <a class="nav-link" href="{{ url_for('azure_storage_accounts') }}">
@@ -265,16 +269,24 @@ The creator takes no responsibility of any mis-use of this tool.
                             <span class="menu-title">Storage Accounts</span>
                             </a>
                          </li>
+                         <li class="nav-item">
+                           <a class="nav-link" href="{{ url_for('azureKeyVaultroute') }}">
+                              <img src="{{ url_for('static',filename='images/azure/logo/resources/KeyVault.svg') }}" class="img-logo">
+                           <span class="menu-title">Key Vaults</span>
+                           </a>
+                        </li>
                        </ul>
                      </div>
                    </li>
+                   <!--
                    <li class="nav-item nav-category">Predictive Model</li>
                    <li class="nav-item">
-                     <a class="nav-link" href="{{ url_for('azure_simulation') }}">
-                     <i class="menu-icon mdi mdi-auto-fix {{textColor}}"></i>
-                     <span class="menu-title">Simulator</span>
+                     <a class="nav-link" href="{{ url_for('azureMonitoring') }}">
+                     <i class="menu-icon mdi mdi-monitor {{textColor}}"></i>
+                     <span class="menu-title">Monitoring</span>
                      </a>
                   </li>
+               -->
                   <li class="nav-item nav-category">Settings</li>
                   <li class="nav-item">
                      <a class="nav-link" href="{{ url_for('configuration') }}">
@@ -332,10 +344,11 @@ The creator takes no responsibility of any mis-use of this tool.
       <!-- endinject -->
       <!-- Custom js for this page-->
       <script src="{{ url_for('static',filename='js/dashboard.js') }}"></script>
-      <script src="{{ url_for('static',filename='js/db.js') }}"></script>
       <script src="{{ url_for('static',filename='js/js-grid.js') }}"></script>
       <script src="{{ url_for('static',filename='js/Chart.roundedBarCharts.js') }}"></script>
       <script src="{{ url_for('static',filename='js/toastDemo.js') }}"></script>
+      <script src="{{ url_for('static',filename='js/monitoring.js') }}"></script>
+      <script src="{{ url_for('static',filename='js/alerts.js') }}"></script>
       <!-- End custom js for this page-->
    </body>
    <footer class="footer">
@@ -358,7 +371,7 @@ The creator takes no responsibility of any mis-use of this tool.
    {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
       {% for category, message in messages %}
-
+      
             <div class="jq-toast-wrap bottom-left">
                <div class="jq-toast-single jq-has-icon jq-icon-{{category}} notification" style="text-align: left; display: block;">
                   <h2 class="jq-toast-heading">{{ message[0]}}</h2>
@@ -372,15 +385,15 @@ The creator takes no responsibility of any mis-use of this tool.
 </html>
 
 <script>
-/*
-setInterval(function(){ 
-   var xmlHttp = new XMLHttpRequest();
-   url = '/api/usage';
-   xmlHttp.open( "GET", url, false ); 
-   xmlHttp.send( null );
-   
-   document.getElementById("total-api-call").innerHTML = xmlHttp.responseText;
 
-}, 2000);
-*/
+// setInterval(function(){ 
+//    var xmlHttp = new XMLHttpRequest();
+//    url = '/api/usage';
+//    xmlHttp.open( "GET", url, false ); 
+//    xmlHttp.send( null );
+   
+//    document.getElementById("total-api-call").innerHTML = xmlHttp.responseText;
+
+// }, 1000);
+
 </script>

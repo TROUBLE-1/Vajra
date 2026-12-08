@@ -19,8 +19,9 @@
         <nav aria-label="breadcrumb">
           <ol class="breadcrumb bg-primary">
             <li class="breadcrumb-item "><a href="{{ url_for('azureServicesEnumeration') }}">Users</a></li>
-            <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumUserSubscription', username=username) }}">Subscription</a></li>
-            <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumResourceGroups', username=username, subscriptionId=subscriptionId) }}">Resource Groups</a></li>
+            <li class="breadcrumb-item "><a href="{{ url_for('azureServicesEnumUserSubscription', username=username) }}">{{username}}</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumResourceGroups', username=username, subscriptionId=subscriptionId) }}">{{subscriptionName.displayName}}</a></li>
+            <li class="breadcrumb-item"><a href="">Resource Groups</a></li>
             <li class="breadcrumb-item active" aria-current="page">Resources</li>
           </ol>
         </nav>
@@ -33,12 +34,15 @@
                   <h4><u>{{username}}</u></h4>
                   </div>
             </div>
-            <div class="table-responsive fixTableHead ">
+            <div class="table-responsive fixTableHead" style="max-height: 600px;">
               <table class="table table-hover table-bordered table-dark" >
                 <thead>
                   <tr>
                     <th>
                         Resource Name
+                    </th>
+                    <th>
+                      Details
                     </th>
                     <th>
                         type
@@ -55,13 +59,51 @@
                   {% for data in azureUsersResources %} 
                   <tr>
                     <td>
+                      {% set image = data.type.split("/")[-1] %}
                       
-                          {% set image = data.type.split("/")[1] %}
-                          <img src="{{ url_for('static',filename='images/azure/logo/resources/'+image+'.svg') }}" style="border-radius: 0%;">
-                      
-                      {{ data.resourceName }}
-                      </u>
-                  </a> 
+                      {% if  data.internalData %}
+                          {% if data.type == "Microsoft.Storage/storageAccounts" %}
+                          <a href="{{ url_for('azureEnumStorageAccount', victim=data.username, account_name=data.resourceName, subscriptionId=subscriptionId, resourceGroup=resourceGroup) }}" class="nav-link text-info">
+                            <img src="{{ url_for('static',filename='images/azure/logo/resources/'+image+'.svg') }}" style="border-radius: 0%;">
+                            {{ data.resourceName }}
+                          </a>
+                          {% else %}
+                            <a href="#" onclick="showSwal('{{data.resourceName}}', `{{data.internalData}}`, '')" class="nav-link text-info">
+                              <img src="{{ url_for('static',filename='images/azure/logo/resources/'+image+'.svg') }}" style="border-radius: 0%;">
+                              {{ data.resourceName }}
+                            </a>
+                          {% endif %}  
+                          
+                      {% else %}
+                        {% if data.type == "Microsoft.Web/sites" and "functionapp" in data.kind%}
+                          <a href="{{ url_for('azureEnumFunctionApps', victim=data.username, function_app=data.resourceName, subscriptionId=subscriptionId, resource_group=resourceGroup) }}" class="nav-link text-info">
+                            <img src="{{ url_for('static',filename='images/azure/logo/resources/Function-Apps.svg') }}" style="border-radius: 0%;">
+                            {{ data.resourceName }}
+                          </a>
+                          
+                          {% elif data.type == "Microsoft.Automation/automationAccounts" %}
+                              <a href="{{ url_for('azureAutoAccount', victim=data.username, automationAccount=data.resourceName, subscriptionId=subscriptionId, resource_group=resourceGroup) }}" class="nav-link text-info">
+                              <img src="{{ url_for('static',filename='images/azure/logo/resources/automationAccounts.svg') }}" style="border-radius: 0%;">
+                              {{ data.resourceName }}
+                          <!--- Logic Apps, workflow  -->
+                          {% elif data.kind == "functionapp,workflowapp" %}
+                              <a href="{{ url_for('azureLogicAppWorkflows', victim=data.username, subscriptionId=data.subscriptionId, resource_group=data.resourceGroupName, LogicAppName=data.resourceName)}}"  class="nav-link text-info">
+                                <img src="{{ url_for('static',filename='images/azure/logo/resources/logicApp.svg') }}" style="border-radius: 0%;">
+                                {{ data.resourceName }}
+                            </a>
+                          {% elif data.type == "Microsoft.KeyVault/vaults" %}
+                          <a href="{{ url_for('azureEnumKeyvaultGET', victim=data.username, subscriptionId=data.subscriptionId, resource_group=data.resourceGroupName, vault_name=data.resourceName)}}"  class="nav-link text-info">
+                              <img src="{{ url_for('static',filename='images/azure/logo/resources/'+image+'.svg') }}" style="border-radius: 0%;">
+                                {{ data.resourceName }}
+                          </a>
+                          {% else %}  
+                            <img src="{{ url_for('static',filename='images/azure/logo/resources/'+image+'.svg') }}" style="border-radius: 0%;">
+                              {{ data.resourceName }}
+                          {% endif %}
+                      {% endif %}
+                  </td>
+                  <td>
+                    <button class="btn btn-primary" onclick="showSwal('Security Group', `{{data.jsonOutput}}`, '{{data.resourceName}}')">Json Output</button>
                   </td>
                   <td>
                       {{ data.type }}

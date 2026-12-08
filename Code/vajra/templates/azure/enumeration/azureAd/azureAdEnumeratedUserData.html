@@ -263,6 +263,12 @@
                                 Role Assignment
                               </th>
                               <th>
+                                GroupType
+                              </th>
+                              <th style="max-width: 100px;">
+                                Membership Rules
+                              </th>
+                              <th>
                                 Owner
                               </th>
                               <th style="width: 100px;">
@@ -284,6 +290,12 @@
                               </td>
                               <td>
                                 {{data.roleAssignment.replace("\r\n", "<br>") | safe}}
+                              </td>
+                              <td>
+                                {{data.groupTypes}}
+                              </td>
+                              <td style="max-width:300px;overflow: auto;">
+                                {{data.membershipRule}}
                               </td>
                               <td style="max-width:300px;overflow: auto;">
                                 {{data.ownerName.replace("\r\n", "<br>") | safe}}
@@ -507,12 +519,15 @@
                     <div class="form-group">
                       <input class="form-control mb-2 mr-sm-2" id="displaySearch-sp" name="displayName" placeholder="Keywords" type="text" value="">
                     </div>
-                      <div class="table-responsive fixTableHead" style="max-height: 600px;">
+                      <div class="table-responsive fixTableHead" style="max-height: 800px;">
                         <table class="table table-hover table-bordered table-dark" width="100%">
                           <thead>
                             <tr>
                               <th>
                                 App Name
+                              </th>
+                              <th>
+                                Roles
                               </th>
                               <th>
                                 Sign In Audience
@@ -530,7 +545,10 @@
                                 Service Principle Names
                               </th>
                               <th>
-                                Id
+                                Object ID
+                              </th>
+                              <th>
+                                AppId
                               </th>
                               <th>
                                 Key Credentials
@@ -543,37 +561,46 @@
                           <tbody id="table-sp">
                             {% for data in enumerate.azureAdServicePrinciple %}
                             <tr>
-                              <td>
-                                <label class="badge badge-outline-light">
-                               {{data.appDisplayName}}
-                              </label>
+                                <td>
+                                    <label class="badge badge-outline-success">
+                                        {{data.appDisplayName}}
+                                    </label>
+                                </td>
+                                <td>
+                                    {{data.roles.replace("\r\n", "<br>") | safe}}
+                                </td>
+                                <td>
+                                    {{data.signInAudience}}
+                                </td>
+                                <td>
+                                    {{ data.replyUrls.replace("\r\n", "<br>") | safe }}
+                                </td>
+                                <td>
+                                    {{data.homepage}}
+                                </td>
+                                <td>
+                                    {{data.appDescription}}
+                                </td>
+                                <td>
+                                    {{data.servicePrincipalNames.replace("\r\n", "<br>") | safe}}
+                                </td>
+                                <td>
+                                    {{data.id}}
+                                </td>
+                                <td>
+                                  {{data.appId}}
                               </td>
-                              <td>
-                                {{data.signInAudience}}
-                              </td>
-                              <td>
-                                {{ data.replyUrls.replace("\r\n", "<br>") | safe }}
-                              </td>
-                              <td>
-                                {{data.homepage}}
-                              </td>
-                              <td>
-                                {{data.appDescription}}
-                              </td>
-                              <td>
-                                {{data.servicePrincipalNames.replace("\r\n", "<br>") | safe}}
-                              </td>
-                              <td>
-                                {{data.id}}
-                              </td>
-                              <td>
-                                <pre>{{data.keyCredentials}}</pre>
-                              </td>
-                              <td><pre>{{data.passwordCredentials}}</pre>
-                              </td>
+                                
+                                <td>
+                                    <pre>{{data.keyCredentials}}</pre>
+                                </td>
+                                <td>
+                                    <pre>{{data.passwordCredentials}}</pre>
+                                </td>
                             </tr>
                             {% endfor %}
-                          </tbody>
+                        </tbody>
+                        
                         </table>
                       </div>
                     </div>

@@ -1,0 +1,90 @@
+# ==============================================================
+# Vajra .gitignore
+# Keeps runtime/generated files and local artifacts out of git.
+# ==============================================================
+
+# --- Python bytecode / caches ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# --- Packaging / build artifacts ---
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+pip-wheel-metadata/
+
+# --- Databases (generated at runtime) ---
+*.db
+*.sqlite
+*.sqlite3
+site.db
+Code/vajra/site.db
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Vajra runtime output (generated reports/downloads) ---
+# Keep the tmp/ directory (via .tmp placeholder) but ignore everything written into it.
+Code/vajra/tmp/*
+!Code/vajra/tmp/.tmp
+
+# Generated spreadsheets / exports
+*.xlsx
+*.xls
+*.csv
+
+# --- Secrets / local config ---
+.env
+.env.*
+*.local
+
+# --- Test / coverage ---
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+
+# --- Editors / IDEs ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Enumeration / monitoring data dumps (runtime output, may contain real tenant data) ---
+Code/vajra/azure/monitoring/json.json
+Code/vajra/azure/**/json.json
+
+# --- Accidental duplicates / saved-webpage dumps (cruft) ---
+*copy.py
+* copy.*
+Code/vajra/azure/enumeration/azureAzService copy.py
+Code/vajra/static/images/azure/logo/resources/DEvops _ Visual Paradigm Online.html
+Code/vajra/static/images/azure/logo/resources/DEvops _ Visual Paradigm Online_files/
+
+# --- OS junk ---
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/

@@ -1,0 +1,158 @@
+{% extends "azure/layout.html" %}
+{% block body %}
+<!-- partial -->
+<div class="main-panel">
+   <div class="content-wrapper">
+      <div class="row">
+         <div class="col-sm-12">
+            <div class="home-tab">
+               <div class="d-sm-flex align-items-center justify-content-between border-bottom">
+                  <div id="home-tab" aria-selected="true">
+                     <b>Azure Key Vault</b>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+      <div class="col-12 grid-margin stretch-card "></div>
+      <div class="row">
+         <nav aria-label="breadcrumb">
+            <ol class="breadcrumb bg-primary">
+               <li class="breadcrumb-item "><a href="{{ url_for('azureServicesEnumeration') }}">Users</a></li>
+               <li class="breadcrumb-item "><a href="{{ url_for('azureServicesEnumeration') }}">{{ victim }}</a></li>
+               <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumUserSubscription', username=victim) }}">Subscription</a></li>
+               <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumResourceGroups', username=victim, subscriptionId=subscriptionId) }}">Resource Groups</a></li>
+               <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumResources', username=victim, subscriptionId=subscriptionId, resourceGroup=resourceGroup) }}">Resources</a></li>
+               <li class="breadcrumb-item active" aria-current="page">{{ vault_name }}</li>
+            </ol>
+         </nav>
+         <div class="email-wrapper wrapper">
+            <div class="row align-items-stretch">
+               <div class="mail-list-container col-md-5 pt-4 pb-4 border-right bg-white">
+                <div class="border-bottom pb-4 px-3">
+                    <img src="{{ url_for('static',filename='images/azure/logo/resources/keyvault.svg') }}" style="border-radius: 0%;" height="35px">
+                    <b>{{ vault_name }}</b>
+                </div>
+                  <div class="bg-light p-3 rounded">
+                     <h6 class="bg-primary text-white p-2">Secrets</h6>
+                     {% if secrets and secrets|length > 0 %}
+                     <ul class="list-group mb-3">
+                        {% for secret in secrets %}
+                        {% for secret_name, secret_value in secret.items() %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                           <a href="#" class="text-primary" onclick="showDetails('Secret', '{{ secret_name }}', '{{ secret_value }}')">{{ secret_name }}</a>
+                        </li>
+                        {% endfor %}
+                        {% endfor %}
+                     </ul>
+                     {% else %}
+                     <p class="text-muted">No secrets available.</p>
+                     {% endif %}
+                  </div>
+                  <div class="bg-light p-3 rounded mt-3">
+                     <h6 class="bg-primary text-white p-2">Keys</h6>
+                     {% if keys and keys|length > 0 %}
+                     <ul class="list-group mb-3">
+                        {% for key in keys %}
+                        {% for key_name, key_value in key.items() %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                           <a href="#" class="text-primary" onclick="showDetails('Key', '{{ key_name }}', '{{ key_value }}')">{{ key_name }}</a>
+                        </li>
+                        {% endfor %}
+                        {% endfor %}
+                     </ul>
+                     {% else %}
+                     <p class="text-muted">No keys available.</p>
+                     {% endif %}
+                  </div>
+                  <div class="bg-light p-3 rounded mt-3">
+                    <h6 class="bg-primary text-white p-2">Certificates</h6>
+                    {% if certificates.active and certificates.active|length > 0 %}
+                    <ul class="list-group mb-3">
+                       {% for cert in certificates.active %}
+                       {% set cert_name = cert.id.split('/')[-1] %}
+                       <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="#" class="text-primary" data-cert='{{ cert | tojson | safe }}' onclick="showcertDetails('Active Certificate', '{{ cert_name }}')">
+                            {{ cert_name }}
+                        </a>
+                       </li>
+                       {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted">No active certificates available.</p>
+                    {% endif %}
+                    
+                    {% if certificates.deleted and certificates.deleted|length > 0 %}
+                    <h6 class="bg-danger text-white p-2 mt-3">Deleted Certificates</h6>
+                    <ul class="list-group mb-3">
+                       {% for cert in certificates.deleted %}
+                       {% set cert_name = cert.id.split('/')[-1] %}
+                       <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="#" class="text-primary" data-cert='{{ cert | tojson | safe }}' onclick="showcertDetails('Deleted Certificate', '{{ cert_name }}')">
+                             {{ cert_name }}
+                          </a>
+                       </li>
+                       {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted">No deleted certificates available.</p>
+                    {% endif %}
+                 </div>
+                 
+                 
+               </div>
+               <div class="mail-view d-none d-md-block col-md-9 col-lg-7 bg-dark text-white" id="full-mail">
+                <h5 class="mt-3">Selected Key Vault Details</h5>
+                <div id="details-view" class="p-3" style="word-wrap: break-word; overflow-y: auto;">
+                   <p>Select an item to view its details.</p>
+                </div>
+             </div>
+             
+            </div>
+         </div>
+      </div>
+   </div>
+</div>
+<script src="{{ url_for('static',filename='js/jquery.min.js') }}"></script>
+<script>
+   function showDetails(type, name, value) {
+      const detailsContainer = document.getElementById('details-view');
+      detailsContainer.innerHTML = `
+         <h6>${type} Name: ${name}</h6>
+         <p>${type} Value: ${value}</p>
+      `;
+   }
+
+   function showcertDetails(type, name) {
+      // Get the data-cert attribute from the clicked anchor tag
+      const certData = JSON.parse(event.target.getAttribute('data-cert'));
+      
+      // Get the details container
+      const detailsContainer = document.getElementById('details-view');
+      
+      // Render certificate details dynamically
+      const certificateData = `
+         <h6>${type} Name: ${name}</h6>
+         <p><strong>Certificate ID:</strong> ${certData.id}</p>
+         <p><strong>Subject:</strong> ${certData.policy.x509_props.subject}</p>
+         <p><strong>Issuer:</strong> ${certData.policy.issuer.name}</p>
+         <p><strong>Enabled:</strong> ${certData.attributes.enabled}</p>
+         <p><strong>Created:</strong> ${new Date(certData.attributes.created * 1000).toLocaleString()}</p>
+         <p><strong>Updated:</strong> ${new Date(certData.attributes.updated * 1000).toLocaleString()}</p>
+         <h6>Key Properties:</h6>
+         <ul>
+            <li><strong>Key Type:</strong> ${certData.policy.key_props.kty}</li>
+            <li><strong>Key Size:</strong> ${certData.policy.key_props.key_size}</li>
+         </ul>
+         <h6>Lifetime Actions:</h6>
+         <ul>
+            ${certData.policy.lifetime_actions.map(action => `
+               <li><strong>Action:</strong> ${action.action.action_type} (Triggered at ${action.trigger.lifetime_percentage}% of lifetime)</li>
+            `).join('')}
+         </ul>
+      `;
+      
+      detailsContainer.innerHTML = certificateData;
+   }
+</script>
+{% endblock %}

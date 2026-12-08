@@ -21,28 +21,45 @@ from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
 from flask_login import LoginManager
-import os, crayons, requests, crayons, time
+import os, crayons, requests, crayons, time,logging
 import psycopg2 as pg
 from flask_socketio import SocketIO, emit
+from requests_ip_rotator  import ApiGateway
 
-POSTGRES = "postgresql://postgres:postgres@localhost/vqajra"
+
+POSTGRES = "postgresql://postgres:Admin123@localhost/postgres"
+#POSTGRES = "postgresql://postgres@vajra:Pass123!@vajra.postgres.database.azure.com/postgres?sslmode=require"
 BASE_PATH = os.path.dirname(os.path.realpath(__file__))
 DB_PATH = os.path.join(BASE_PATH , "site.db")
 app = Flask(__name__)
-app.config['SECRET_KEY'] = '465465465*##4asd/4$65436t&#73457DGH:34634sfgsadgAH"6@&||@^&'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///site.db'
+app.config['SECRET_KEY'] = '--------Change-This-----------'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.jinja_env.add_extension('jinja2.ext.loopcontrols')
-
-
-socketio = SocketIO(app, async_mode="threading")
-
-import logging
 log = logging.getLogger('werkzeug')
 log.setLevel(logging.ERROR)
 
+try:
+    sqlite_used = False
+    #params = {'host': 'vajra.postgres.database.azure.com','user': 'vajra@vajra','password': 'Pass123!','dbname': 'postgres','sslmode': 'require'}
+    #engine = pg.connect(**params)
+    engine = pg.connect(POSTGRES)
+    app.config['SQLALCHEMY_DATABASE_URI'] = POSTGRES
+    app.config['SQLALCHEMY_POOL_TIMEOUT'] = 160
+    app.config['SQLALCHEMY_POOL_SIZE'] = 50
+except Exception as e:
+    print(e)
+    print(crayons.yellow(f"[!] Error while connecting to postgress database!", bold=True))
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///site.db'
+    print(crayons.green("[+] Sqlite database will be used", bold=True))
+    sqlite_used = True
+
+socketio = SocketIO(app, async_mode="threading")
+
+logging.getLogger('sqlalchemy.engine').setLevel(logging.INFO)
+
 
 sqlite_used = True
+
 db = SQLAlchemy(app)
 bcrypt = Bcrypt(app)
 login_manager = LoginManager(app)
@@ -56,18 +73,19 @@ context = (public_key, private_key)
 
 from vajra import routes
 
-f = open(os.path.join(os.path.dirname(os.path.realpath(__file__)) , "VERSION"),'r').read()
-res = requests.get("https://raw.githubusercontent.com/TROUBLE-1/Vajra/main/Code/vajra/VERSION").text
-if f != res:
-    print(crayons.yellow("[!] Please update the tool to get new modules!\r\n"))
-    time.sleep(3)
+# f = open(os.path.join(os.path.dirname(os.path.realpath(__file__)) , "VERSION"),'r').read()
+# res = requests.get("https://raw.githubusercontent.com/TROUBLE-1/Vajra/main/Code/vajra/VERSION").text
+# if f != res:
+#     print(crayons.yellow("[!] Please update the tool to get new modules!\r\n"))
+#     time.sleep(3)
 
 
 '''
 try:
     sqlite_used = False
     engine = pg.connect(POSTGRES)
-    app.config['SQLALCHEMY_DATABASE_URI'] = POSTGRES
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://vajra@vajra:Pass123!@vajra.postgres.database.azure.com/postgres?sslmode=require'
+    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['SQLALCHEMY_POOL_TIMEOUT'] = 20
 except Exception as e:
     print(crayons.yellow(f"[!] Error while connecting to postgress database!", bold=True))

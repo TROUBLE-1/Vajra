@@ -1,0 +1,100 @@
+{% extends "azure/layout.html" %}
+{% block body %}
+<!-- partial -->
+<div class="main-panel">
+   <div class="content-wrapper">
+      <div class="row">
+         <div class="col-sm-12">
+            <div class="home-tab">
+               <div class="d-sm-flex align-items-center justify-content-between border-bottom">
+                  <div id="home-tab" aria-selected="true">
+                     <b>Azure Automation Accounts</b>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+      <div class="col-12 grid-margin stretch-card "></div>
+      <div class="row">
+         <nav aria-label="breadcrumb">
+            <ol class="breadcrumb bg-primary">
+               <li class="breadcrumb-item "><a href="{{ url_for('azureServicesEnumeration') }}">Users</a></li>
+               <li class="breadcrumb-item "><a href="{{ url_for('azureServicesEnumeration') }}">{{victim}}</a></li>
+               <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumUserSubscription', username=victim) }}">Subscription</a></li>
+               <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumResourceGroups', username=victim, subscriptionId=subscriptionId) }}">Resource Groups</a></li>
+               <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumResources', username=victim, subscriptionId=subscriptionId, resourceGroup=resourceGroup) }}">Resources</a></li>
+               <li class="breadcrumb-item active" aria-current="page">{{LogicAppName}}</li>
+            </ol>
+         </nav>
+         <div class="email-wrapper wrapper">
+            <div class="row align-items-stretch">
+              <div class="mail-list-container col-md-5 pt-4 pb-4 border-right bg-white">
+                {% if LogicAppName %}
+                <div class="border-bottom pb-4 px-3 d-flex justify-content-between">
+                    <div>
+                        <img src="{{ url_for('static',filename='images/azure/logo/resources/logicApp.svg') }}" style="border-radius: 0%;" height="35px">
+                        <b>{{ LogicAppName }}</b>
+                    </div>
+                    <div>
+                      <h3>
+                      <!-- <a href="#runbookjobs" class="fw-bold text-primary">
+                        <img src="{{ url_for('static',filename='images/azure/logo/jobs.png') }}" style="border-radius: 0%;" height="35px">   
+                          Jobs
+                          <i class="mdi mdi-arrow-down ms-2"></i>
+                      </a> -->
+                    </h3>
+                  </div>
+                </div>
+                <div class="border-bottom">
+                    <form>
+                        <input class="form-control" id="displaySearch" name="search" placeholder="Search for a keyword" type="text" value="{{ search }}" >
+                    </form>
+                </div>
+                {% endif %}
+                <div class="table-wrapper-scroll-y pt-3" style="position: relative;height:700px;overflow: auto;">
+                    {% if workflows == [] %}
+                    <center>
+                        <h4 class="mt-4 text-danger">Not found!</h4>
+                    </center>
+                    {% endif %}
+                    {% for workflow  in workflows %}
+                    <div class="mail-list-href">
+                        <a class="text-primary" onclick="getbody('{{workflow.workflowName}}', '{{LogicAppName}}')">
+                            <div class="mail-list" id="{{workflow.LogicAppName}}">
+                                <div class="content">
+                                    <img src="{{ url_for('static',filename='images/azure/logo/resources/workflows.svg') }}" style="border-radius: 0%;" height="25px">
+                                    
+                                    {{workflow.workflowName}}
+                                    <p class="message_text"></p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>            
+               <div class="mail-view d-none d-md-block col-md-9 col-lg-7 bg-dark text-white" id="full-mail"></div>
+            </div>
+         </div>
+      </div>
+   </div>
+</div>
+<script src="{{ url_for('static',filename='js/jquery.min.js') }}"></script>
+<script>
+   var addclass = 'bg-primary text-white';
+   var $cols = $('.mail-list').click(function(e) {
+       $cols.removeClass(addclass);
+       $(this).addClass(addclass);
+   });
+   function getbody(workflowName, LogicAppName){
+     var xhttp = new XMLHttpRequest();
+     xhttp.onreadystatechange = function() {
+         if (this.readyState == 4 && this.status == 200) {
+           document.getElementById("full-mail").innerHTML = "<pre style='white-space: pre-wrap;'>"+xhttp.responseText+"</pre>";
+         }
+     };
+     xhttp.open("GET", "{{LogicAppName}}" + "/workflow/"+workflowName, true);
+     xhttp.send();
+   }
+</script>
+{% endblock %}

@@ -18,6 +18,7 @@
       <nav aria-label="breadcrumb">
         <ol class="breadcrumb bg-primary">
           <li class="breadcrumb-item "><a href="{{ url_for('azureServicesEnumeration') }}">Users</a></li>
+          <li class="breadcrumb-item "><a href="#">{{username}}</a></li>
           <li class="breadcrumb-item active" aria-current="page">Subscription</li>
         </ol>
       </nav>
@@ -87,6 +88,58 @@
                     <td>
                         {{ data.spendingLimit }}
                     </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-12 col-lg-12 grid-margin">
+          <div class="card">
+            <div class="card-body">
+              <div class="d-sm-flex align-items-center justify-content-between">
+                <h4><img src="{{ url_for('static',filename='images/azure/logo/azure-Role-Assignments.svg') }}" width="40px"> <b>Role Assignment of current user</b></h4>
+                <div class="btn-wrapper">
+                  <h4><u>{{username}}</u></h4>
+                  </div>
+            </div>
+            <div class="table-responsive fixTableHead " style="max-height: 800px;">
+              <table class="table table-hover table-bordered table-dark" >
+                <thead>
+                  <tr>
+                    <th>
+                      Object Type
+                    </th>
+                    <th>
+                      Object
+                    </th>
+                    <th>
+                      Role Name
+                    </th>
+                    <th>
+                      Scope
+                    </th>
+                  </tr>
+               </thead>
+                <tbody id="table-users">
+                  {% for data in getUsersRoles %}
+                  
+                  <tr>
+                    <td>
+                      <img src="{{ url_for('static',filename='images/azure/logo/resources/azure-'+data.objectType+'.svg') }}" style="border-radius: 0%;">
+                        {{ data.objectType }}                           
+                    </td>
+                    <td>
+                      <a href="#" onclick="showSwal('{{data.userPrincipalName}}', `{{data.ObjectDetails}}`, '')" class="nav-link text-info">
+
+                        {{data.userPrincipalName}}<br><br>
+                        {{data.displayName}}
+                      <a>
+                    </td>
+                    <td style="white-space: pre-wrap;">{{data.roleName}}</td>
+                    <td style="white-space: pre-wrap;">{{data.scope}}</td>
                   </tr>
                   {% endfor %}
                 </tbody>

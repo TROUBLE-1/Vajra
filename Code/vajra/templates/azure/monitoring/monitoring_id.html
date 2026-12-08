@@ -1,0 +1,29 @@
+{% extends "azure/layout.html" %}
+{% block body %}
+
+<div class="main-panel">
+    <div class="content-wrapper">
+      <div class="row">
+        <div class="col-sm-12">
+          <div class="home-tab">
+            <div class="d-sm-flex align-items-center justify-content-between border-bottom">
+                <div id="home-tab" aria-selected="true">
+                  <b>Azure Ad Logs</b>
+                </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 grid-margin stretch-card "></div>
+      <div class="row">
+        {% include "azure/monitoring/ad/signinlogs.html" %}
+        {% include "azure/monitoring/ad/noninteractiveuserlogs.html" %}
+        {% include "azure/monitoring/ad/directory_audit_logs.html" %}
+        {% include "azure/monitoring/ad/serviceprincipal_logs.html" %}
+      </div>
+    </div>
+  </div>
+  
+  
+  
+{% endblock %}

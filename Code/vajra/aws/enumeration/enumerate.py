@@ -18,7 +18,7 @@
 # The creator takes no responsibility of any mis-use of this tool.
 
 import threading
-from vajra import db
+from vajra import db, app
 from vajra.models import *
 from vajra.aws.enumeration.iam_enumerate import *
 from vajra.aws.enumeration.compute import *
@@ -27,6 +27,12 @@ from vajra.aws.enumeration.all_services import regions
 from vajra.aws.enumeration.storages import *
 from vajra.aws.enumeration.networks import networks, route53
 from concurrent.futures import ThreadPoolExecutor, as_completed
+
+
+def run_with_app_context(fn, *args):
+    """Run a function inside the Flask application context (for use in threads)."""
+    with app.app_context():
+        return fn(*args)
 
 def start_iam(uuid, victim, client):
 
@@ -54,44 +60,44 @@ def start_iam(uuid, victim, client):
 
 
 def startEnumerate(uuid, keyId, secret, session):
+    with app.app_context():
+        client = get_client(keyId, secret, session, 'sts', None)
+        Victim_user = client.get_caller_identity()
+        victim = Victim_user["Arn"]
+        userId = Victim_user["UserId"]
 
-    client = get_client(keyId, secret, session, 'sts', None)
-    Victim_user = client.get_caller_identity()
-    victim = Victim_user["Arn"]
-    userId = Victim_user["UserId"]
-    
-    p1 = threading.Thread(target=start_iam, args=(uuid, victim, get_client(keyId, secret, session, 'iam', "")))
-    p2 = threading.Thread(target=s3enum, args=(uuid, victim, get_client(keyId, secret, session, 's3', None)))
-    p3 = threading.Thread(target=route53, args=(uuid, victim, get_client(keyId, secret, session, 'route53', None)))
-    p4 = threading.Thread(target=cloudfront, args=(uuid, victim, get_client(keyId, secret, session, 'cloudfront', None)))
-    
-    p1.start()
-    p2.start()
-    p3.start()
-    p4.start()
-    
-    # Compute Services
-    processes = []
-    with ThreadPoolExecutor(max_workers=10) as executor:
-        for region in regions:
-            processes.append(executor.submit(list_ec2_instances, uuid, victim, get_client(keyId, secret, session, 'ec2', region)))
-            processes.append(executor.submit(list_lambda_function, uuid, victim, get_client(keyId, secret, session, 'lambda', region)))
-            processes.append(executor.submit(ebsEnum, uuid, victim, get_client(keyId, secret, session, 'ec2', region)))
-            processes.append(executor.submit(networks, uuid, victim, get_client(keyId, secret, session, 'ec2', region)))
-            processes.append(executor.submit(beanStalk, uuid, victim, get_client(keyId, secret, session, 'elasticbeanstalk', region)))
-            processes.append(executor.submit(ecs, uuid, victim, get_client(keyId, secret, session, 'ecs', region)))
-            processes.append(executor.submit(eks, uuid, victim, get_client(keyId, secret, session, 'eks', region)))
-            processes.append(executor.submit(ecr, uuid, victim, get_client(keyId, secret, session, 'ecr', region)))
-            processes.append(executor.submit(storageGateway, uuid, victim, get_client(keyId, secret, session, 'storagegateway', region)))
-            processes.append(executor.submit(efsEnum, uuid, victim, get_client(keyId, secret, session, 'efs', region)))
-    for task in as_completed(processes):
-        (task.result())    
+        p1 = threading.Thread(target=run_with_app_context, args=(start_iam, uuid, victim, get_client(keyId, secret, session, 'iam', "")))
+        p2 = threading.Thread(target=run_with_app_context, args=(s3enum, uuid, victim, get_client(keyId, secret, session, 's3', None)))
+        p3 = threading.Thread(target=run_with_app_context, args=(route53, uuid, victim, get_client(keyId, secret, session, 'route53', None)))
+        p4 = threading.Thread(target=run_with_app_context, args=(cloudfront, uuid, victim, get_client(keyId, secret, session, 'cloudfront', None)))
 
-    p1.join()
-    p2.join()
-    p3.join()
-    p4.join()
+        p1.start()
+        p2.start()
+        p3.start()
+        p4.start()
 
-    victimA = awsIAMVictims.query.filter_by(uuid=uuid, victim=victim, userId=userId).first()
-    victimA.enumStatus = "completed"
-    db.session.commit()
+        # Compute Services (each task runs in a worker thread with its own app context)
+        processes = []
+        with ThreadPoolExecutor(max_workers=10) as executor:
+            for region in regions:
+                processes.append(executor.submit(run_with_app_context, list_ec2_instances, uuid, victim, get_client(keyId, secret, session, 'ec2', region)))
+                processes.append(executor.submit(run_with_app_context, list_lambda_function, uuid, victim, get_client(keyId, secret, session, 'lambda', region)))
+                processes.append(executor.submit(run_with_app_context, ebsEnum, uuid, victim, get_client(keyId, secret, session, 'ec2', region)))
+                processes.append(executor.submit(run_with_app_context, networks, uuid, victim, get_client(keyId, secret, session, 'ec2', region)))
+                processes.append(executor.submit(run_with_app_context, beanStalk, uuid, victim, get_client(keyId, secret, session, 'elasticbeanstalk', region)))
+                processes.append(executor.submit(run_with_app_context, ecs, uuid, victim, get_client(keyId, secret, session, 'ecs', region)))
+                processes.append(executor.submit(run_with_app_context, eks, uuid, victim, get_client(keyId, secret, session, 'eks', region)))
+                processes.append(executor.submit(run_with_app_context, ecr, uuid, victim, get_client(keyId, secret, session, 'ecr', region)))
+                processes.append(executor.submit(run_with_app_context, storageGateway, uuid, victim, get_client(keyId, secret, session, 'storagegateway', region)))
+                processes.append(executor.submit(run_with_app_context, efsEnum, uuid, victim, get_client(keyId, secret, session, 'efs', region)))
+        for task in as_completed(processes):
+            task.result()
+
+        p1.join()
+        p2.join()
+        p3.join()
+        p4.join()
+
+        victimA = awsIAMVictims.query.filter_by(uuid=uuid, victim=victim, userId=userId).first()
+        victimA.enumStatus = "completed"
+        db.session.commit()

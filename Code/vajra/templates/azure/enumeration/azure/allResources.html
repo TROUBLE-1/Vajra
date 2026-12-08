@@ -25,10 +25,13 @@
           <div class="card">
             <div class="card-body">
               <div class="d-sm-flex align-items-center justify-content-between">
-                <h4><img src="{{ url_for('static',filename='images/azure/logo/azure-All-Resources.svg') }}" width="40px"> <b>All Resources</b></h4>
+                <h4><img src="{{ url_for('static',filename='images/azure/logo/azure-All-Resources.svg') }}" width="40px"> <b>All Resources</b> ({{azureUsersAllResourcescount }})</h4>
                   <div class="btn-wrapper">
                   <h4><u>{{username}}</u></h4>
                   </div>
+            </div>
+            <div class="form-group">
+              <input class="form-control mb-2 mr-sm-2" id="search-resource" name="search-resource" placeholder="Keywords" type="text" value="">
             </div>
             <div class="table-responsive fixTableHead " style="max-height: 600px;">
               <table class="table table-hover table-bordered table-dark" >
@@ -36,6 +39,9 @@
                   <tr>
                     <th>
                         Resource Name
+                    </th>
+                    <th>
+                      Details
                     </th>
                     <th>
                         Type
@@ -51,18 +57,61 @@
                     </th>                                
                   </tr>
                </thead>
-                <tbody id="table-users">
+                <tbody id="table-resources">
                   {% for data in azureUsersAllResources %}
                   
                   <tr>
                     <td>
-                        <a href="" class="nav-link text-info">
-                            {% set image = data.type.split("/")[1] %}
+                      {% set image = data.type.split("/")[-1] %}
+                     
+                      {% if  data.internalData %}
+
+                          {% if data.type == "Microsoft.Storage/storageAccounts" %}
+                          <a href="{{ url_for('azureEnumStorageAccount', victim=data.username, account_name=data.resourceName, subscriptionId=data.subscriptionId, resourceGroup=data.resourceGroupName) }}" class="nav-link text-info">
                             <img src="{{ url_for('static',filename='images/azure/logo/resources/'+image+'.svg') }}" style="border-radius: 0%;">
-                            <u>
-                        {{ data.resourceName }}
-                            </u>
-                    </a> 
+                            {{ data.resourceName }}
+                          </a>
+                          {% else %}
+                            <a href="#" onclick="showSwal('{{data.resourceName}}', `{{data.internalData}}`, '')" class="nav-link text-info">
+                              <img src="{{ url_for('static',filename='images/azure/logo/resources/'+image+'.svg') }}" style="border-radius: 0%;">
+                              {{ data.resourceName }}
+                            </a>
+                          {% endif %}  
+                          
+                      {% else %}
+                            <!--- Function App  -->
+                          {% if data.type == "Microsoft.Web/sites" and "functionapp" in data.kind and "workflowapp" not in data.kind %}
+
+                          <a href="{{ url_for('azureEnumFunctionApps', victim=data.username, function_app=data.resourceName, subscriptionId=data.subscriptionId, resource_group=data.resourceGroupName) }}" class="nav-link text-info">
+                            <img src="{{ url_for('static',filename='images/azure/logo/resources/Function-Apps.svg') }}" style="border-radius: 0%;">
+                            {{ data.resourceName }}
+                          </a>
+
+                          <!--- Automation Account  -->
+                          {% elif data.type == "Microsoft.Automation/automationAccounts" %}
+                              <a href="{{ url_for('azureAutoAccount', victim=data.username, automationAccount=data.resourceName, subscriptionId=data.subscriptionId, resource_group=data.resourceGroupName) }}" class="nav-link text-info">
+                              <img src="{{ url_for('static',filename='images/azure/logo/resources/automationAccounts.svg') }}" style="border-radius: 0%;">
+                              {{ data.resourceName }}
+                          <!--- Logic Apps, workflow  -->
+                          {% elif data.kind == "functionapp,workflowapp" %}
+                              <a href="{{ url_for('azureLogicAppWorkflows', victim=data.username, subscriptionId=data.subscriptionId, resource_group=data.resourceGroupName, LogicAppName=data.resourceName)}}"  class="nav-link text-info">
+                                <img src="{{ url_for('static',filename='images/azure/logo/resources/logicApp.svg') }}" style="border-radius: 0%;">
+                                {{ data.resourceName }}
+                            </a>
+                            {% elif data.type == "Microsoft.KeyVault/vaults" %}
+                            <a href="{{ url_for('azureEnumKeyvaultGET', victim=data.username, subscriptionId=data.subscriptionId, resource_group=data.resourceGroupName, vault_name=data.resourceName)}}"  class="nav-link text-info">
+                                <img src="{{ url_for('static',filename='images/azure/logo/resources/'+image+'.svg') }}" style="border-radius: 0%;">
+                                  {{ data.resourceName }}
+                            </a>
+                          {% else %}  
+                            <img src="{{ url_for('static',filename='images/azure/logo/resources/'+image+'.svg') }}" style="border-radius: 0%;">
+                              {{ data.resourceName }}
+                          {% endif %}
+
+                      {% endif %}
+                  </td>
+                    <td>
+                      <button class="btn btn-primary" onclick="getJsonBody('{{username}}','{{ data.resourceName }}', '{{ data.resourceGroupName }}', '{{ data.subscriptionId }}')">Json Output</button>
                     </td>
                     <td>
                         {{ data.type }}
@@ -93,5 +142,33 @@
     </div>
   </div>
   <script src="{{ url_for('static',filename='js/jquery.min.js') }}"></script>
-{% endblock %}
+  
+  <script>
+  $(document).ready(function(){
+    $("#search-resource").on("keyup", function() {
+      var value = $(this).val().toLowerCase();
+      $("#table-resources tr").filter(function() {
+        $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+      });
+    });
+  });
+
+    function getJsonBody(username, resourceName, resourceGroup, subscriptionId){
+      var xhr = new XMLHttpRequest();
+      
+      var url = "/azure/enumeration/AzureServicesEnumeration/resources/"+username+"/"+resourceGroup+"/"+ subscriptionId + "?resourceName=" + resourceName;
+      xhr.open("GET", url);
+      xhr.onload = function() {
+        if (xhr.status === 200) {
+          showSwal( '{{username}}', xhr.response, '')
+        } else {
+          console.error(xhr.statusText);
+        }
+      };
+      xhr.send();
+
+      
+    }
+  </script>
+  {% endblock %}
 

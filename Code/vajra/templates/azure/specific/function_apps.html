@@ -1,0 +1,113 @@
+{% extends "azure/layout.html" %}
+{% block body %}
+
+    <!-- partial -->
+    <div class="main-panel">
+      <div class="content-wrapper">
+        <div class="row">
+          <div class="col-sm-12">
+            <div class="home-tab">
+              <div class="d-sm-flex align-items-center justify-content-between border-bottom">
+                  <div id="home-tab" aria-selected="true">
+                    <b>Azure Function Apps</b>
+                  </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 grid-margin stretch-card "></div>
+        <div class="row">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb bg-primary">
+              <li class="breadcrumb-item "><a href="{{ url_for('azureServicesEnumeration') }}">Users</a></li>
+              <li class="breadcrumb-item "><a href="{{ url_for('azureServicesEnumeration') }}">{{victim}}</a></li>
+              <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumUserSubscription', username=victim) }}">Subscription</a></li>
+              <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumResourceGroups', username=victim, subscriptionId=subscriptionId) }}">Resource Groups</a></li>
+              <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumResources', username=victim, subscriptionId=subscriptionId, resourceGroup=resourceGroup) }}">Resources</a></li>
+              <li class="breadcrumb-item active" aria-current="page">{{function_name}}</li>
+            </ol>
+          </nav>
+         <div class="email-wrapper wrapper">
+          <div class="row align-items-stretch">
+            <div class="mail-sidebar d-lg-block col-md-2 pt-3 bg-white">
+              <div class="menu-bar">
+                <div class="wrapper">
+                  <div class="online-status d-flex justify-content-between align-items-center">
+                  <p class="chat" style="font-size: 20px;">
+                    <img src="{{ url_for('static',filename='images/azure/logo/resources/Function-Apps.svg') }}" style="border-radius: 0%;" height="40px">
+                    {{function_name}}
+                  </p>
+                </div>
+                </div>
+                <ul class="profile-list">
+                  {% for func in funcs %}
+                  <li class="profile-list-item"> 
+                    <a href="?functions={{func.functions}}"> 
+                      <div class="user"><p class="u-name">
+                        <img src="{{ url_for('static',filename='images/azure/logo/resources/function-app-func.png') }}" style="border-radius: 0%;" height="20px">
+                        {{ func.functions }}
+                      </div> 
+                    </a>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>            
+            <div class="mail-list-container col-md-3 pt-4 pb-4 border-right bg-white">
+              {% if func_app_name %}
+                <div class="border-bottom pb-4 px-3">
+                  <img src="{{ url_for('static',filename='images/azure/logo/resources/function-app-func.png') }}" style="border-radius: 0%;" height="35px">
+                    <b>{{ func_app_name }}</b>
+                </div>
+                <div class="border-bottom">
+                  <form url="&">
+                    <input type="hidden" value="{{func_app_name}}" name="functions">
+                  <input class="form-control" id="displaySearch" name="search" placeholder="Search for a keyword" type="text" value="{{ search }}" >
+                  </form>
+              {% endif %}
+            </div>
+            <div class="table-wrapper-scroll-y pt-3" style="position: relative;height:700px;overflow: auto;">
+              {% for function in functions %}
+              <div class="mail-list-href">
+              <a class="text-primary" onclick="getbody('{{func_app_name}}','{{function.file_name}}')">
+                <div class="mail-list" id="{{function.file_name}}">
+                  <div class="content">
+                    <img src="{{ url_for('static',filename='images/azure/logo/resources/Code.svg') }}" style="border-radius: 0%;" height="20px">
+                    {{function.file_name}}
+                  </div>
+                  
+                </div>
+            </a>
+          </div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="mail-view d-none d-md-block col-md-9 col-lg-7 bg-dark text-white" id="full-mail" style="max-height: 840px; overflow-y: scroll;">
+          </div>
+
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+      <script src="{{ url_for('static',filename='js/jquery.min.js') }}"></script>
+
+      <script>
+        var addclass = 'bg-primary text-white';
+        var $cols = $('.mail-list').click(function(e) {
+            $cols.removeClass(addclass);
+            $(this).addClass(addclass);
+        });
+        function getbody(function_name, file_name){
+
+          var xhttp = new XMLHttpRequest();
+          xhttp.onreadystatechange = function() {
+              if (this.readyState == 4 && this.status == 200) {
+                document.getElementById("full-mail").innerHTML = "<pre style='white-space: pre-wrap;'>"+xhttp.responseText+"</pre>";
+              }
+          };
+          xhttp.open("GET", "?functions="+function_name+"&file_name="+file_name, true);
+          xhttp.send();
+        }
+      </script>
+{% endblock %}

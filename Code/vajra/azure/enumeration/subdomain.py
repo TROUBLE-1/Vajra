@@ -3,6 +3,7 @@
 import socket
 from vajra import db
 from vajra.models import  enumerationdata, enumerationResults, subdomainLogs
+import concurrent.futures
 
 
 class subdomainenum():
@@ -56,10 +57,14 @@ class subdomainenum():
 
                     
         wordlist = enumerationdata.query.filter_by(uuid=uuid).all()
-        for word in wordlist:
-            for domin in azureSubdomains:
-                newDomain = word.subdomainWordlist + "." + domin
-                subdomainenum.dnsResult(uuid, newDomain)
+        new_domains = [f"{word.subdomainWordlist}.{domin}" for word in wordlist for domin in azureSubdomains]
+
+        def check_domain(domain):
+            subdomainenum.dnsResult(uuid, domain)
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=50) as executor:
+            futures = [executor.submit(check_domain, domain) for domain in new_domains]
+            concurrent.futures.wait(futures)
 
         log = (f"<br><span style=\"color:#7FFFD4\">[+] Valid: Done</span>" ) 
         db.session.add(subdomainLogs(uuid=uuid, message=log))

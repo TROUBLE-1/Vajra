@@ -1,0 +1,111 @@
+{% extends "azure/layout.html" %}
+{% block body %}
+<div class="main-panel">
+    <div class="content-wrapper">
+      <div class="row grid-margin">
+        <div class="col-sm-12">
+          <div class="home-tab">
+            <div class="d-sm-flex align-items-center justify-content-between border-bottom">
+                <div id="home-tab" aria-selected="true">
+                  <b>Azure Storage Account - <u>{{account_name}}</u></b>
+                </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb bg-primary">
+            <li class="breadcrumb-item "><a href="{{ url_for('azureServicesEnumeration') }}">Users</a></li>
+            <li class="breadcrumb-item "><a href="{{ url_for('azureServicesEnumUserSubscription', username=victim) }}">{{victim}}</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumUserSubscription', username=victim) }}">Subscription</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('azureServicesEnumResourceGroups', username=victim, subscriptionId=subscriptionId) }}">Resource Groups</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('azureEnumStorageAccount',victim=username, account_name=account_name, subscriptionId=subscriptionId, resourceGroup=resourceGroup) }}">storageAccounts</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{account_name}}</li>
+          </ol>
+        </nav>
+          <div class="col-lg-6 grid-margin">
+            <div class="card">
+              <div class="card-body">
+                <div class="d-sm-flex align-items-center justify-content-between">
+                  
+                  <h4>
+                    <img src="{{ url_for('static',filename='images/azure/logo/azure-container.png') }}" style="border-radius: 0%;" height="40px">
+                      Containers
+                  </h4>
+              </div>
+                <div class="table-responsive pt-3">
+                  <table class="table table-dark">
+                    <thead>
+                      <tr>
+                        <th>
+                          Names
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for container in containers %}
+                      <tr>
+                        <td>
+                            <a href="{{url_for('azureEnumStorageAccountContainer', victim=victim, account_name=account_name, container=container, subscriptionId=subscriptionId, resourceGroup=resourceGroup)}}?folder_path=" class="nav-link text-info">
+                                <img src="{{ url_for('static',filename='images/azure/logo/azure-container.png') }}" style="border-radius: 0%;">
+                                {{container}}
+                            </a>    
+                        </td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6 grid-margin">
+            <div class="card">
+              <div class="card-body">
+                <div class="d-sm-flex align-items-center justify-content-between">
+                  
+                  <h4>
+                    <img src="{{ url_for('static',filename='images/azure/logo/azure-file-shares.png') }}" style="border-radius: 0%;" height="40px">
+                    Fileshares
+                  </h4>
+
+              </div>
+                <div class="table-responsive pt-3">
+                  <table class="table table-dark">
+                    <thead>
+                      <tr>
+                        <th>
+                          Names
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for fileshare in fileshares %}
+                      <tr>
+                        <td>
+                            <a href="{{url_for('azureEnumStorageAccountFileshares', victim=victim, account_name=account_name, filesharename=fileshare, resourceGroup=resourceGroup,subscriptionId=subscriptionId)}}?folder_path=" class="nav-link text-info">
+                            <img src="{{ url_for('static',filename='images/azure/logo/azure-file-shares.png') }}" style="border-radius: 0%;">
+                                {{fileshare}}
+                            </a>
+                        </td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+
+  <script src="{{ url_for('static',filename='js/jquery-3.2.1.min.js') }}"></script>
+  <script src="{{ url_for('static',filename='js/socket.io.min.js') }}"></script>
+
+
+{% endblock %}
+

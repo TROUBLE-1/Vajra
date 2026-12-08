@@ -1,0 +1,80 @@
+<div class="col-lg-12 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-sm-flex align-items-center justify-content-between">
+          <h4><b>Service Principal Logs: </b></h4>
+          <div id="performance-line-legend"><div class="chartjs-legend">
+              <button id="getserviceprincipal_DataButton" class="btn btn-primary btn-block">Get Data</button>
+              <input type="hidden" id="getserviceprincipalUrl" value="{{url_for('azureMonitoringByIdGetLog', ID=Id, logtype='serviceprincipalsigninlogs')}}">
+          </div>
+          </div>
+      </div>
+      <div class="table-responsive fixTableHead " style="max-height: 400px;">
+        <table id="serviceprincipal-dataTable" class="table table-hover table-bordered table-dark" >
+          
+          <thead>
+              <tr>
+                <th>createdDateTime</th>
+                <th>signInCount</th>
+                <th>appDisplayName</th>
+                <th>aggregationDateTime</th>
+                <th>userDisplayName</th>
+                <th>userPrincipalName</th>
+                <th>userId</th>
+                <th>appId</th>
+                <th>ipAddress</th>
+                <th>location</th>
+                <th>ipAddressFromResourceProvider</th>
+                <th>clientAppUsed</th>
+                <th>userAgent</th>
+                <th>correlationId</th>
+                <th>conditionalAccessStatus</th>
+                <th>originalRequestId</th>
+                <th>isInteractive</th>
+                <th>tokenIssuerName</th>
+                <th>tokenIssuerType</th>
+                <th>clientCredentialType</th>
+                <th>processingTimeInMilliseconds</th>
+                <th>riskDetail</th>
+                <th>riskLevelAggregated</th>
+                <th>riskLevelDuringSignIn</th>
+                <th>riskState</th>
+                <th>resourceDisplayName</th>
+                <th>resourceId</th>
+                <th>resourceTenantId</th>
+                <th>homeTenantId</th>
+                <th>tenantId</th>
+                <th>homeTenantName</th>
+                <th>authenticationRequirement</th>
+                <th>alternateSignInName</th>
+                <th>signInIdentifier</th>
+                <th>signInIdentifierType</th>
+                <th>servicePrincipalName</th>
+                <th>servicePrincipalId</th>
+                <th>federatedCredentialId</th>
+                <th>userType</th>
+                <th>flaggedForReview</th>
+                <th>isTenantRestricted</th>
+                <th>autonomousSystemNumber</th>
+                <th>crossTenantAccessType</th>
+                <th>servicePrincipalCredentialKeyId</th>
+                <th>servicePrincipalCredentialThumbprint</th>
+                <th>ssoExtensionVersion</th>
+                <th>uniqueTokenIdentifier</th>
+                <th>incomingTokenType</th>
+                <th>authenticationProtocol</th>
+                <th>appServicePrincipalId</th>
+                <th>resourceServicePrincipalId</th>
+                <th>rngcStatus</th>
+                <th>id</th>
+
+              </tr>
+         </thead>
+        </table>
+      </div>
+      <center>
+        <span id="serviceprincipal-loading" style="display: none">Loading...</span>
+      </center>
+      </div>
+    </div>
+  </div>

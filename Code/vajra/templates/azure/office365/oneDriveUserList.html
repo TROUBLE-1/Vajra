@@ -1,0 +1,107 @@
+{% extends "azure/layout.html" %}
+{% block body %}
+
+  <!-- partial -->
+  <div class="main-panel">
+    <div class="content-wrapper">
+      <div class="row">
+        <!--
+        <div class="col-lg-12 grid-margin">
+            <div class="card">
+              <div class="card-body">
+                <div class="d-sm-flex align-items-center justify-content-between"><h4>OneDrive Files</h4>
+                  <div class="btn-wrapper">
+                      <a href="{{url_for('officeDelete', type='oneDrive')}}" class="btn btn-danger btn-md btn-icon-text text-white mt-1"><i class="menu-icon mdi mdi-delete "></i>Delete All</a>
+                    </div>
+                </div>
+                <div class="form-group">
+                  <input class="form-control mb-2 mr-sm-2 mt-2" id="displaySearch" name="displayName" placeholder="Keywords" type="text" value="">
+                </div>
+  
+                <div class="table-responsive table-wrapper-scroll-y my-custom-scrollbar">
+                  <table class="table table-hover"> 
+                    <thead>
+                      <tr>
+                        <th>Victims</th>
+                      </tr>
+                    </thead>
+                    <tbody id="myTable">
+                      {% for username in victims %}
+                        <tr>
+                          <td><a href="{{url_for('oneDrive',  username=username.username)}}">{{username.username}}</a></td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        -->
+      </div>
+      <div class="row grid-margin">
+   <div class="col-12">
+      <div class="card">
+         <div class="card-body">
+            <h4 class="card-title">Basic Table</h4>
+            <p class="card-description">A basic example of js-grid</p>
+            <div id="js-grid" class="pt-3 jsgrid" style="position: relative; width: 100%;">
+               <div class="jsgrid-grid-header jsgrid-header-scrollbar">
+                <form>
+                  <table class="jsgrid-table">
+                     <tr class="jsgrid-header-row">
+                        <th class="jsgrid-header-cell jsgrid-header-sortable" style="width: 150px;">Name</th>
+                        <th class="jsgrid-header-cell jsgrid-header-sortable" style="width: 100px;">Access Tokens</th>
+                        <th class="jsgrid-header-cell jsgrid-control-field jsgrid-align-center" style="width: 50px;">
+                          <input class="jsgrid-button jsgrid-mode-button jsgrid-insert-mode-button" type="submit" title="Switch to inserting" value=""></th>
+                     </tr>
+                     <tr class="jsgrid-filter-row">
+                        <td class="jsgrid-cell" style="width: 150px;"><input type="text"></td>
+                        <td class="jsgrid-cell" style="width: 100px;"><input type="text"></td>
+                        <td class="jsgrid-cell jsgrid-control-field jsgrid-align-center" style="width: 50px;">
+                      </td>
+                     </tr>
+                  </table>
+                </form>
+               </div>
+               <div class="jsgrid-grid-body">
+                  <table class="jsgrid-table">
+                     <tbody>
+                      {% for username in victims %}
+                        <tr class="jsgrid-row">
+                           <td class="jsgrid-cell" style="width: 50px;">{{username.username}}</td>
+                           <td class="jsgrid-cell jsgrid-align-center" style="width: 10px;">
+                              <a href="{{url_for('oneDrive',  username=username.username)}}">
+                                <input type="button" value="View" class="btn btn-primary">
+                              </a>
+                            </td>
+                           <td class="jsgrid-cell jsgrid-control-field jsgrid-align-center" style="width: 10px;">
+                            <input class="jsgrid-button jsgrid-delete-button" type="button" title="Delete"></td>
+                        </tr>
+                      {% endfor %}
+                     </tbody>
+                  </table>
+               </div>
+               <div class="jsgrid-pager-container"></div>
+               <div class="jsgrid-load-shader" style="display: none; position: absolute; inset: 0px; z-index: 1000;"></div>
+               <div class="jsgrid-load-panel" style="display: none; position: absolute; top: 50%; left: 50%; z-index: 1000;">Please, wait...</div>
+            </div>
+         </div>
+      </div>
+   </div>
+</div>
+    </div>
+  </div>
+  <script src="{{ url_for('static',filename='js/jquery.min.js') }}"></script>
+  <script>
+    $(document).ready(function(){
+      $("#displaySearch").on("keyup", function() {
+        var value = $(this).val().toLowerCase();
+        $("#myTable tr").filter(function() {
+          $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+        });
+      });
+    });
+    </script>
+
+{% endblock %}
